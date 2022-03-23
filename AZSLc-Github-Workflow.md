@@ -36,7 +36,8 @@ origin  https://github.com/aws-lumberyard-dev/o3de-azslc.git (push)
 upstream        https://github.com/o3de/o3de-azslc.git (fetch)
 upstream        push_not_allowed (push)
 ```
-
+  
+# Working With The development Branch
 Finally, let's checkout the `development` branch directly from the `upstream` remote, make changes and submit a pull request.  
   
 Initially, the `development` branch is pointing to `origin/development`, but We need it to point to `upstream/development`

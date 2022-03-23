@@ -77,4 +77,24 @@ Always commit with a signature and push the MyTopic branch to the `origin` remot
 ```
 $ git commit --signoff
 $ git push -u origin MyTopic
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Delta compression using up to 64 threads
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 324 bytes | 324.00 KiB/s, done.
+Total 3 (delta 2), reused 0 (delta 0), pack-reused 0
+remote: Resolving deltas: 100% (2/2), completed with 2 local objects.
+remote:
+remote: Create a pull request for 'MyTopic' on GitHub by visiting:
+remote:      https://github.com/aws-lumberyard-dev/o3de-azslc/pull/new/MyTopic
+remote:
+To https://github.com/aws-lumberyard-dev/o3de-azslc.git
+ * [new branch]      MyTopic -> MyTopic
+Branch 'MyTopic' set up to track remote branch 'MyTopic' from 'origin'.
+```  
+  
+As you can see, the push command gives you the link where you can create a pull request:
 ```
+https://github.com/aws-lumberyard-dev/o3de-azslc/pull/new/MyTopic
+```
+For `Reviewers` always add `o3de/sig-graphics-audio`.

@@ -20,6 +20,7 @@ The `origin` remote is good to go.
 Let's add the `upstream` remote:  
 ```
 $ git remote add upstream https://github.com/o3de/o3de-azslc.git
+$ git fetch upstream
 $ git remote -vv
 origin  https://github.com/aws-lumberyard-dev/o3de-azslc.git (fetch)
 origin  https://github.com/aws-lumberyard-dev/o3de-azslc.git (push)

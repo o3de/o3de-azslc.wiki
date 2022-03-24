@@ -50,22 +50,26 @@ There's a convenient `prepare_solution_linux.sh` file that will help with CMake 
 ```
 $ ./prepare_solution_linux.sh
 ...
-...
-** BUILD SUCCEEDED **
-~/GIT/o3de-azslc/build/Debug ~/GIT/o3de-azslc
-Debug version:
-AZSL Compiler 1.7.35 MacOS
+[100%] Linking CXX executable azslc
+[100%] Built target azslc
+~/GIT/o3de-azslc/build/Release ~/GIT/o3de-azslc
+Executing azslc in Release version:
+AZSL Compiler 1.7.35 Unix
 ~/GIT/o3de-azslc
-Deploying Release and Debug binaries...
-mkdir: bin: File exists
-mkdir: bin/darwin: File exists
-mkdir: bin/darwin/release: File exists
-mkdir: bin/darwin/debug: File exists
-Done!
-```
-After the build is complete, there will be an XCode project in:  
-`build/Azslc.xcodeproj`.  
+Deploying azslc Release binary...
+azslc was deployed to bin/linux/release
 
+Configuring for Debug build...
+...
+[100%] Linking CXX executable azslc
+[100%] Built target azslc
+~/GIT/o3de-azslc/build/Debug ~/GIT/o3de-azslc
+Executing azslc in Debug version:
+AZSL Compiler 1.7.35 Unix
+~/GIT/o3de-azslc
+Deploying azslc Debug binary...
+azslc was deployed to bin/linux/debug
+```
 
 
 # Common Things To Know For All Platforms (Windows, MacOS & Linux)

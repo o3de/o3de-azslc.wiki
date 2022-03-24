@@ -76,7 +76,9 @@ azslc was deployed to bin/linux/debug
 The `src/CMakeLists.txt` is setup so all the `*.cpp` & `*.h` files under the `src/` directory will be added to the solution. If you need to add new files, simply add them inside the `src/` directory and reconfigure by running the respective `prepare_solution_<platform>.sh/.bat`.  
   
 ## Running unit tests.
-Unit testing is orchestrated with the python script `tests/testapp.py`. For convenience, on Windows, the batch file `tests\launch_tests.bat` is provided to run the full test suite for the `Release` build. When validating the `Debug` build, you should use `test\launch_tests_debug.bat`.  
+Unit testing is orchestrated with the python script `tests/testapp.py`. For convenience, on Windows, the batch file `tests\launch_tests.bat` is provided to run the full test suite for the `Release` build. When validating the `Debug` build, you should use `test\launch_tests_debug.bat`. Similar there's a `tests/launch_tests.sh` for MacOS and a `tests/launch_tests_linux.sh` for Linux that can be used to run the test suite on each platform.  
+  
+If interested in adding a new test, follow this guide: Adding New Tests To AZSLc
 
 
 ## Intellisense Support

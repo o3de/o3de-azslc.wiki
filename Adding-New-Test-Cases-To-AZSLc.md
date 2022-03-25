@@ -42,4 +42,9 @@ In the example above, AZSLc will be invoked to compile `tests/Emission/RootSigSp
 
 Alternatively, if an emission test is expected to fail with a particular error code, then simply create the `.azsl` file inside the `test/Emission/AsErrors/` folder. And, just like mentioned above for the **Semantic** tests, add a `#EC <code>` comment inside the `.azsl` file with the expected error code.  
 
+# Samples Tests
+`.azsl` files located inside the `test/Samples/` will be expected to be compiled successfully with error code 0, with no additional command line arguments. 
+`.azsl` files located in the `test/Samples/AsError` folder, are expected to fail with a specific error code, listed as a comment with the format `#EC <code>`, just like explained in both **Semantic** & **Semantic** test sections.  
+
+
 

@@ -21,3 +21,21 @@ typealias X = X;  // #EC 36
 In the example, above, it is expected that AZSLc fails semantic validation with error code **36**.  
   
 # Emission tests
+An emission test that is expected to run successfully is made of two files located inside the `tests/Emission/` folder: A `<name>.azsl` file and a `<name>.txt` file, where `<name>` is the same for both files.  
+The content of `<name>.txt` is nothing more that a series of expected output strings that will be matched to exist when `<name>.azsl` is compiled using an **optional** list of command line arguments. The **optional** command line arguments used by AZSLc for each test are defined by the following comment inside the `<name>.txt` file:  
+```
+/*
+    Cmdargs: ['<arg1>', '<arg2>', ... , '<argN>']
+*/
+```
+Example from `tests/Emission/RootSigSpace.txt`:
+```
+/*
+    Cmdargs: ['--use-spaces', '--root-sig', '--namespace', 'dx']
+*/
+"CBV ( b0 , space = 0"
+"CBV ( b0 , space = 2"
+"CBV ( b0 , space = 3"
+...
+```
+In the example above, AZSLc will be invoked to compile `tests/Emission/RootSigSpace.azsl` with the given command line arguments, and the output is compared against the lines listed `tests/Emission/RootSigSpace.txt`.  

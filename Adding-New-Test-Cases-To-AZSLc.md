@@ -47,7 +47,7 @@ Alternatively, if an emission test is expected to fail with a particular error c
 `.azsl` files located in the `test/Samples/AsError` folder, are expected to fail with a specific error code, listed as a comment with the format `#EC <code>`, just like explained in both **Semantic** & **Semantic** test sections.  
   
 # Advanced Tests
-Custom tests can be added as regular python `*.py` files in the `tests/Advanced/` folder. The only requirement is that the python file behaves as a module with a public function `doTests` as follows:  
+Custom (advanced) tests can be added as regular python `*.py` files in the `tests/Advanced/` folder. The only requirement is that the python file behaves as a module with a public function `doTests` as follows:  
 ```python
 def doTests(compiler: str, silent: bool, azdxcpath: str):
     """

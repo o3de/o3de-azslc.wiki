@@ -45,6 +45,27 @@ Alternatively, if an emission test is expected to fail with a particular error c
 # Samples Tests
 `.azsl` files located inside the `test/Samples/` will be expected to be compiled successfully with error code 0, with no additional command line arguments. 
 `.azsl` files located in the `test/Samples/AsError` folder, are expected to fail with a specific error code, listed as a comment with the format `#EC <code>`, just like explained in both **Semantic** & **Semantic** test sections.  
+  
+# Advanced Tests
+Custom tests can be added as regular python `*.py` files in the `tests/Advanced/` folder. The only requirement is that the python file behaves as a module with a public function `doTests` as follows:  
+```python
+def doTests(compiler: str, silent: bool, azdxcpath: str):
+    """
+    @param compiler Fully qualified path of the azslc executable.
+    @param silent If true, the test is not supposed to print status or warning data to the console.
+    @param azdxcpath Optional, fully qualified path of the DirectXShaderCompiler executable. Most tests don't use this.
+    @returns None
+    @remarks The test is supposed to add success counts in the global variable @result, and failure counts in the global variable @resultFailed
+    """
+    global result
+    global resultFailed
+
+    ... For each successful test...
+    result += 1
+    ... Else ...
+    resultFailed += 1
+    
+```
 
 
 

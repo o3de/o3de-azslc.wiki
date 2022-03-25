@@ -39,3 +39,7 @@ Example from `tests/Emission/RootSigSpace.txt`:
 ...
 ```
 In the example above, AZSLc will be invoked to compile `tests/Emission/RootSigSpace.azsl` with the given command line arguments, and the output is compared against the lines listed `tests/Emission/RootSigSpace.txt`.  
+
+Alternatively, if an emission test is expected to fail with a particular error code, then simply create the `.azsl` file inside the `test/Emission/AsErrors/` folder. And, just like mentioned above for the **Semantic** tests, add a `#EC <code>` comment inside the `.azsl` file with the expected error code.  
+
+

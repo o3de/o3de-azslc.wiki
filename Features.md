@@ -1,0 +1,165 @@
+# Overview
+## Command line options
+
+<pre>
+> o3de-azslc\bin\win_x64\Release\azslc.exe --help
+Amazon Shader Language Compiler
+Usage: D:\o3de-azslc\bin\win_x64\Release\azslc.exe [OPTIONS] [(- | FILE)]
+
+Positionals:
+  (- | FILE) TEXT             Input file (pass - to read from stdin).
+
+Options:
+  -h,--help                   Print this help message and exit
+  --version                   Prints version information
+  -o TEXT                     Output file (writes to stdout if omitted).
+  --unique-idx                Use unique indices for all registers. e.g. b0, t0, u0, s0 becomes b0, t1, u2, s3. Use on platforms that don't differentiate registers by resource type.
+  --cb-body                   Emit ConstantBuffer body rather than using <T>.
+  --root-sig                  Emit RootSignature for parameter binding in the shader.
+  --root-const INT            Maximum size in bytes of the root constants buffer.
+  --pad-root-const            Automatically append padding data to the root constant CB to keep it aligned to a 16-byte boundary.
+  --Zpc                       Pack matrices in column-major order (default). Cannot be specified together with -Zpr.
+  --Zpr                       Pack matrices in row-major order. Cannot be specified together with -Zpc.
+  --pack-dx12                 Pack buffers using strict DX12 packing rules. If not specified AZSLc will use relaxed packing rules.
+  --pack-vulkan               Pack buffers using strict Vulkan packing rules (Vector-relaxed std140 for uniforms and std430 for storage buffers).
+  --pack-opengl               Pack buffers using strict OpenGL packing rules (Vector-strict std140 for uniforms and std430 for storage buffers).
+  --namespace TEXT ...        Activate an attribute namespace. May be used multiple times to activate multiple namespaces.
+  --ia                        Output a list of vs entries with their Input Assembler layouts *and* a list of CS entries and their numthreads.
+  --om                        Output the Output Merger layout instead of the shader code.
+  --srg                       Output the Shader Resource Group layout instead of the shader code.
+  --options                   Output the list of available shader options for this shader.
+  --dumpsym                   Dump symbols.
+  --syntax                    Check syntax (no output means no complaints).
+  --semantic                  Check semantics (no output means no complaints).
+  --ast                       Output the abstract syntax tree.
+  --bindingdep                Output binding dependencies (what entry points access what external resources).
+  --visitsym TEXT             Output the locations of all relationships of the supplied symbol name.
+  --full                      Output the shader code, IA layout, OM layout, SRG layout, the list of available shader options, and the binding dependencies.
+  --strip-unused-srgs         Strips unused SRGs.
+  --no-ms                     Transforms usage of Texture2DMS/Texture2DMSArray and related functions and semantics into plain Texture2D/Texture2DArray equivalents. This is useful for allowing shader authors to easily write AZSL code that can be compiled into alternatives to work with both a multisample render pipeline and a non-MS render pipeline.
+  --no-alignment-validation   Skips checking for potential alignment issues related to differences between dxil and spirv.By default, potential alignment discrepancies will fail compilation.
+  -d                          (Option of --visitsym) Visit direct references.
+  -v                          (Option of --visitsym) Visit overload-set.
+  -f                          (Option of --visitsym) Visit family.
+  -r                          (Option of --visitsym) Visit recursively.
+  --listpredefined            Output a list of all predefined types in AZSLang.
+  --max-spaces INT            Will choose register spaces that do not extend past this limit.
+  --W0                        Suppresses all warnings.
+  --W1                        Activate severe warnings (default).
+  --W2                        Activate warnings that may be significant.
+  --W3                        Activate low-confidence diagnostic warnings.
+  --Wx                        Treat activated warnings as errors.
+  --Wx1                       Treat level-1 warnings as errors.
+  --Wx2                       Treat level-2 and below warnings as errors.
+  --Wx3                       Treat level-3 and below warnings as errors.
+  --min-descriptors TEXT      Comma-separated list of limits corresponding to <set,space,sampler,texture,buffer> descriptors. Emits a warning if a count overshoots a limit. Use -1 to specify "no limit".
+  --verbose
+</pre>
+
+## Understand the AST (Abstract Syntax Tree)
+
+AZSLc utilizes AntlRv4 to parse the AZSL grammar which is a clone of HLSL with some additions.  
+Which means it understands context: e.g.  
+struct declaration, function declaration, function body, variable declaration, types, type modifiers, semantics, expressions...  
+
+### --ast
+
+It is possible to dump the parsed AST, in a lisp-like form, using `--ast` CLI option.
+
+Example:
+
+input:
+```c
+static int AA;
+```
+
+output:  
+<pre>
+  (compilationUnit 
+    (topLevelDeclaration 
+      (variableDeclarationStatement 
+        (variableDeclaration 
+          (storageFlags 
+            (storageFlag static)
+          )
+         
+          (type 
+            (predefinedType 
+              (scalarType int)
+            )
+          )
+         
+          (variableDeclarators 
+            (namedVariableDeclarator AA unnamedVariableDeclarator)
+          )
+        )
+       ;)
+    )
+   <EOF>)
+</pre>
+
+## Partially understand semantics
+AZSLc has inhouse semantic intelligence, it keeps track of scopes as it visits the AST. It will register all symbols into a symbol table, and construct a partial intermediate representation of the program, in the form of a memory model. That model is mostly the symbol table, with each symbol being a specific C++ structure with dedicated fields. e.g. variables have a `VarInfo` C++ type that holds its identifier, its type identifier, an attempted boxed value of a potentially folded integer constant in case the initializer could be understood, whether it belongs to an SRG, and others.
+
+### Seenats
+
+AZSLc can also perfom lookups. During AST visit it will notice all occurrence of id-expression, which are when the programmer refers to a symbol by name.  And it will lookup, what symbol it refers to. AZSLc uses the current scope, and the id-expression qualification to resolve the lookup.
+However, the language doesn't support frontend namespaces (it has limited **internal** support, SRG are namespaces), and lookup doesn't support `using namespace` or `using anything`. However, lookup is able to do iterative scope creep (bind to nearest symbol = shadowing of more distant symbols), and recursive class inheritance field access (it will find base members). For functions, it is also capable or resolving what candidate is called at a call site of a function, if that function has multiple overloads (with some limitations, if it his a limitation it will bind to an umbrella symbol called the overload-set).  
+The seenats is a vector that any symbol holds, and that lists all mention to itself throughout the program.
+
+Example:
+input:  
+```c
+static const int AA = 2;
+void f(int b = AA) {}
+```
+output:
+```yaml
+Symbol '/AA':
+  kind: Variable
+  references:
+    - {line: 2, col: 16}
+  line: 1
+  type:
+    core: {name: "?int", validity: found, tclass: Scalar, underlying_scalar: int}
+    generic: <NA>
+  array dim: ""
+  has sampler state: no
+  storage: Static Const 
+  val: 2
+Symbol '/f(?int)':
+  kind: Function
+  references:
+  line: 2
+  def line: 2
+  must override: 0
+  is method: 0
+  is virtual: 0
+  return type:
+    core: {name: "?void", validity: found, tclass: Void, underlying_scalar: <NA>}
+    generic: <NA>
+  has overriding children:
+  is hiding base symbol: ''
+  parameters:
+    - name: 'b'
+      type:
+        core: {name: "?int", validity: found, tclass: Scalar, underlying_scalar: int}
+        generic: <NA>
+Symbol '/f':
+  kind: OverloadSet
+  references:
+  functions:
+    - '/f(?int)'
+Symbol '/f(?int)/b':
+  kind: Variable
+  references:
+  line: 2
+  type:
+    core: {name: "?int", validity: found, tclass: Scalar, underlying_scalar: int}
+    generic: <NA>
+  array dim: ""
+  has sampler state: no
+  storage: 
+```
+
+You can note the YAML field "references" is where the seenats are listed. In the case of variable AA, it appears line 2 column 16.

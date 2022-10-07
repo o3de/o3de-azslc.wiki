@@ -1,4 +1,51 @@
 # Overview
+
+The goal of AZSLc is to transform an `azsl` input with resources listed in groups (SRG) and emit an `hlsl` form that DXC can comprehend.
+In parallel to that, AZSLc will output reflection information about the program: like **input assembly layout**, computer shader **thread count** for API that needs it specified from CPU calls, and o3de/RHI SRG-constants management in a memory buffer to keep track of **offsets**. As well as register and spaces.
+It lists options and rootconstants. It can alter its emission to suit alternative APIs. Mutate the source to remove multi sampled textures, etc.
+It will also print warnings in case of overuse of registers or spaces for platforms with limitations (`--min-descriptors` CLI), and provide various validation and advice that are independent of the prerogative of DXC.
+
+Example:
+input:
+```c
+ShaderResourceGroupSemantic slot1
+{
+    FrequencyId = 1;
+};
+
+ShaderResourceGroup SRG : slot1
+{
+    struct CB
+    {
+        float4 color;
+    };
+
+    ConstantBuffer<CB> m_uniforms;
+};
+
+float4 MainPS(float2 uv : TEXCOORD0) : SV_Target0
+{
+    return SRG::m_uniforms.color;
+}
+```
+output:
+```c
+// HLSL emission by AZSL Compiler 1.8.9 Win64
+struct SRG_CB
+{
+    float4 color;
+};
+
+/* Generated code from  ShaderResourceGroup SRG*/
+ConstantBuffer <::SRG_CB> SRG_m_uniforms : register(b0, space0);
+
+float4 MainPS( float2 uv :TEXCOORD0) :SV_Target0
+{
+  return ::SRG_m_uniforms . color ;
+} 
+```
+
+
 ## Command line options
 
 <pre>
@@ -164,7 +211,7 @@ Symbol '/f(?int)/b':
 
 You can note the YAML field "references" is where the seenats are listed. In the case of variable AA, one appears line 2 column 16.
 
-### mangling
+### Mangling
 
 AZSLc has an internal mangling scheme, to uniquify symbol names, it will store them in the type `IdentifierUID` which is essentially a tainted string.
 You can observe the mangling by using the `__azslc_print_symbol` intrinsic.
@@ -202,3 +249,5 @@ __azslc_print_message(" == 'int16_t'\n");
 ```
 
 Anyway, the mangling scheme is made so that simple string splits can get a lot of work done on mangled symbols. So we change "." or "::" to "/" internally. Refer to https://github.com/o3de/o3de-azslc/blob/development/src/AzslcMangling.h for full information.
+
+# Transpilation

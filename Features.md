@@ -8,18 +8,13 @@ It will also print warnings in case of overuse of registers or spaces for platfo
 Example:
 input:
 ```c
-ShaderResourceGroupSemantic slot1
-{
-    FrequencyId = 1;
-};
-
+ShaderResourceGroupSemantic slot1 { FrequencyId = 1; };
 ShaderResourceGroup SRG : slot1
 {
     struct CB
     {
         float4 color;
     };
-
     ConstantBuffer<CB> m_uniforms;
 };
 
@@ -44,7 +39,57 @@ float4 MainPS( float2 uv :TEXCOORD0) :SV_Target0
   return ::SRG_m_uniforms . color ;
 } 
 ```
+You will note the transpilation of the azsl syntax to a concrete hlsl where the SRG are erased and their content flattened. Each access throughout the code is identified and mutated to the corresponding generated resource.
+You'll also note the autogeneration of binding points `register(b0, space0)`.
 
+For vulkan, it will generate or pass-through, the proper attributes when necessary.
+Example:
+```c
+rootconstant int varInt;
+rootconstant float varFloat;
+
+float4 MainPS() : SV_Target0
+{
+    return (float4)varFloat;
+}
+```
+output with CLI `--namespace=vk`:
+```c
+// HLSL emission by AZSL Compiler 1.8.9 Win64
+int GetShaderRootConst_Root_Constants_varInt();
+
+static const int _g_Root_Constants_varInt = GetShaderRootConst_Root_Constants_varInt();
+
+float GetShaderRootConst_Root_Constants_varFloat();
+
+static const float _g_Root_Constants_varFloat = GetShaderRootConst_Root_Constants_varFloat();
+
+float4 MainPS() :SV_Target0
+{
+  return ( float4 ) _g_Root_Constants_varFloat ;
+} 
+
+struct Root_Constants
+{
+    int varInt;
+    float varFloat;
+};
+
+[[vk::push_constant]]
+Root_Constants rootconstantsCB;
+
+int GetShaderRootConst_Root_Constants_varInt()
+{
+    return ::rootconstantsCB.varInt;
+}
+
+float GetShaderRootConst_Root_Constants_varFloat()
+{
+    return ::rootconstantsCB.varFloat;
+}
+```
+
+You note the automatic generated struct `Root_Constants` and its attribute. In case of --namespace=dx AZSLc will generate a constant buffer holder.
 
 ## Command line options
 

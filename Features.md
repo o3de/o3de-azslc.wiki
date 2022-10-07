@@ -301,10 +301,16 @@ Anyway, the mangling scheme is made so that simple string splits can get a lot o
 
 # Transpilation
 
+The goal is to transform `ShaderResourceGroup` into a structure with a global ConstantBuffer instance for SRG-constants, and rename all accesses in code bodies to refer to the concrete global variable instead. Same concept for rootconstants, options, and view types (textures, buffers...).
+
+Referring to the example on introduction of this page: in MainPS `SRG::m_uniforms.color;` must change to `::SRG_m_uniforms.color;`
+
+## Difficulties
+
 The need for partial semantic understanding, a symbol table, and a type tracker, arise from "attack" vectors.
 Let's say, in a much simpler form of transpiler, we chose to query-replace SRG accesses and mutate them using a regexp.
 
-## Shadowing
+### Shadowing
 
 ```c
 struct Material
@@ -335,14 +341,15 @@ The regexp would search for `SRG::mat.color` occurrences and replace with a tran
 That observation lead to the implementation of the symbol table and name lookup system.
 Lookup may be varyingly qualified. Fully `::SRG::mat.color`, partially `SRG::mat.color` or unqualified `mat.color`. In AZSLc internal parlance, partially-qualified=unqualified (⚠️ which is historically in contradiction with the C++ standard)
 
-## Type tracker
+### Type tracker
 
 Robustification of the reference tracker, after notice of problems in case of unresolved lookup scopes because of lacking semantic data.
 Example of the problem in early naive AZSLc versions:
 ![image](https://user-images.githubusercontent.com/25970839/194540062-fea0e61b-e19e-4941-8c5c-bbf191b29ade.png)
 
+### Overloaded and overriden functions
 
-## Homonym visitor
+#### Homonym visitor
 
 # Advanced features
 

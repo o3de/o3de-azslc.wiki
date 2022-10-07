@@ -301,3 +301,47 @@ Anyway, the mangling scheme is made so that simple string splits can get a lot o
 
 # Transpilation
 
+The need for partial semantic understanding, a symbol table, and a type tracker, arise from "attack" vectors.
+Let's say, in a much simpler form of transpiler, we chose to query-replace SRG accesses and mutate them using a regexp.
+
+## Shadowing
+
+```c
+struct Material
+{
+    float4 color;
+};
+
+ShaderResourceGroupSemantic slot1 { FrequencyId = 1; };
+ShaderResourceGroup SRG : slot1
+{
+    Material mat;
+};
+
+float4 MainPS(float2 uv : TEXCOORD0) : SV_Target0
+{
+    // decoy. may be malicious or spurious.
+    struct SRG
+    {
+        static Material mat;
+    };
+
+    return SRG::mat.color;
+}
+```
+
+The regexp would search for `SRG::mat.color` occurrences and replace with a transformed getter. In the case presented above it would cause a false positive. We could chose to force the usage of `::SRG::mat.color` but in most standard cases with no shadowing it would be unnatural.
+
+That observation lead to the implementation of the symbol table and name lookup system.
+Lookup may be varyingly qualified. Fully `::SRG::mat.color`, partially `SRG::mat.color` or unqualified `mat.color`. In AZSLc internal parlance, partially-qualified=unqualified (⚠️ which is historically in contradiction with the C++ standard)
+
+## Type tracker
+
+# Advanced features
+
+## strip unused SRGs
+
+Since AZSLc has a good understanding of the program, it is capable to explore symbol usage and find out if resources are unused, and clean the resource and its reflection, for graphics API that do not tolerate declared but unused resources.
+
+Internal representation of the action of CLI `--strip-unused-srgs`
+![ResourceExploration](https://user-images.githubusercontent.com/25970839/194538314-bd0a1483-2f68-4589-82c5-f4a129afa687.png)

@@ -99,12 +99,12 @@ output:
 </pre>
 
 ## Partially understand semantics
-AZSLc has inhouse semantic intelligence, it keeps track of scopes as it visits the AST. It will register all symbols into a symbol table, and construct a partial intermediate representation of the program, in the form of a memory model. That model is mostly the symbol table, with each symbol being a specific C++ structure with dedicated fields. e.g. variables have a `VarInfo` C++ type that holds its identifier, its type identifier, an attempted boxed value of a potentially folded integer constant in case the initializer could be understood, whether it belongs to an SRG, and others.
+AZSLc has inhouse semantic intelligence, it keeps track of scopes as it visits the AST. It will register all symbols into a symbol table, and construct a partial intermediate representation of the program, in a memory model. That model is mostly the symbol table, with each symbol being a specific C++ structure with dedicated fields. E.g. variables have a `VarInfo` C++ type that holds: its identifier; its type identifier; an attempted boxed value of a folded integer constant, in case the initializer could be understood; whether it belongs to an SRG; and others.
 
 ### Seenats
 
 AZSLc can also perfom lookups. During AST visit it will notice all occurrence of id-expression, which are when the programmer refers to a symbol by name.  And it will lookup, what symbol it refers to. AZSLc uses the current scope, and the id-expression qualification to resolve the lookup.
-However, the language doesn't support frontend namespaces (it has limited **internal** support, SRG are namespaces), and lookup doesn't support `using namespace` or `using anything`. However, lookup is able to do iterative scope creep (bind to nearest symbol = shadowing of more distant symbols), and recursive class inheritance field access (it will find base members). For functions, it is also capable or resolving what candidate is called at a call site of a function, if that function has multiple overloads (with some limitations, if it his a limitation it will bind to an umbrella symbol called the overload-set).  
+However, the language doesn't support frontend namespaces (it has limited **internal** support: SRG are namespaces), and lookup doesn't support `using namespace` or `using anything`. However, lookup is able to do iterative scope creep (bind to nearest symbol = shadowing of more distant symbols), and recursive class inheritance field access (it will find base members). For functions, it is also capable or resolving what candidate is called at a call site of a function, if that function has multiple overloads (with some limitations, if it his a limitation it will bind to an umbrella symbol called the overload-set).  
 The seenats is a vector that any symbol holds, and that lists all mention to itself throughout the program.
 
 Example:
@@ -162,4 +162,43 @@ Symbol '/f(?int)/b':
   storage: 
 ```
 
-You can note the YAML field "references" is where the seenats are listed. In the case of variable AA, it appears line 2 column 16.
+You can note the YAML field "references" is where the seenats are listed. In the case of variable AA, one appears line 2 column 16.
+
+### mangling
+
+AZSLc has an internal mangling scheme, to uniquify symbol names, it will store them in the type `IdentifierUID` which is essentially a tainted string.
+You can observe the mangling by using the `__azslc_print_symbol` intrinsic.
+
+Example:
+```c
+class C
+{
+    int i;
+    
+    void f()
+    {
+        __azslc_print_symbol(i, __azslc_prtsym_fully_qualified);
+        
+        __azslc_print_message("\n");
+        
+        dword local;
+        __azslc_print_symbol(local, __azslc_prtsym_fully_qualified);
+    }
+};
+```
+
+output using CLI `--semantic`:
+```c
+/C/i
+/C/f()/local
+```
+
+This facility is used in the test suite, the python launcher will parse the output and try to execute predicates as printed by those. This is why you'll often see the 3 lines combo in the tests:
+
+```c
+__azslc_print_message("@check predicate ");
+__azslc_print_symbol(typeof(b.A0::a), __azslc_prtsym_least_qualified);
+__azslc_print_message(" == 'int16_t'\n");
+```
+
+Anyway, the mangling scheme is made so that simple string splits can get a lot of work done on mangled symbols. So we change "." or "::" to "/" internally. Refer to https://github.com/o3de/o3de-azslc/blob/development/src/AzslcMangling.h for full information.

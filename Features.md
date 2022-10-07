@@ -337,6 +337,13 @@ Lookup may be varyingly qualified. Fully `::SRG::mat.color`, partially `SRG::mat
 
 ## Type tracker
 
+Robustification of the reference tracker, after notice of problems in case of unresolved lookup scopes because of lacking semantic data.
+Example of the problem in early naive AZSLc versions:
+![image](https://user-images.githubusercontent.com/25970839/194540062-fea0e61b-e19e-4941-8c5c-bbf191b29ade.png)
+
+
+## Homonym visitor
+
 # Advanced features
 
 ## strip unused SRGs
@@ -346,3 +353,6 @@ Since AZSLc has a good understanding of the program, it is capable to explore sy
 Internal representation of the action of CLI `--strip-unused-srgs`
 ![image](https://user-images.githubusercontent.com/25970839/194538772-1d702a51-c3b3-4c7c-9eb3-1c3d264b36c9.png)
 
+## --no-ms
+
+# Misc

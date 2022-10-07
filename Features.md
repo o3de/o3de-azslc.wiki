@@ -344,4 +344,5 @@ Lookup may be varyingly qualified. Fully `::SRG::mat.color`, partially `SRG::mat
 Since AZSLc has a good understanding of the program, it is capable to explore symbol usage and find out if resources are unused, and clean the resource and its reflection, for graphics API that do not tolerate declared but unused resources.
 
 Internal representation of the action of CLI `--strip-unused-srgs`
-![ResourceExploration](https://user-images.githubusercontent.com/25970839/194538314-bd0a1483-2f68-4589-82c5-f4a129afa687.png)
+![image](https://user-images.githubusercontent.com/25970839/194538772-1d702a51-c3b3-4c7c-9eb3-1c3d264b36c9.png)
+

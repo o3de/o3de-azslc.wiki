@@ -345,7 +345,7 @@ Lookup may be varyingly qualified. Fully `::SRG::mat.color`, partially `SRG::mat
 Flaws in the reference tracker got noticed case of unresolved lookup context because of lacking semantic data.
 Example in an early naïve AZSLc version:
 ![image](https://user-images.githubusercontent.com/25970839/194540062-fea0e61b-e19e-4941-8c5c-bbf191b29ade.png)
-In that --dumpsym we notice that `/func/c` which is the `bool c` of line 30 has a reference, column 19, that is the appearance of the name `c` in an id-expression at the right hand of the initializer clause. This is a mis-bind. `param.c` should bind to `bool c in S` declared line 6. This is because this expression is a MAE (Member Access Expression) in the form of `(lhs)expr dot (rhs)id-expr`. The right hand side id-expr has a different starting scope for lookup, and that is the context of its left hand side. Members must be looked-up in the scope of their types since they must be fields of classes. Knowing that this sort of expression may appear: `MyFunc().a`, it is not enough to treat "(lhs)expr" as a reference to a type directly, since it might be any expression: we need a system that can extract a type from an expression. That is a essentially a `typeof()` feature.
+In that --dumpsym we notice that `/func/c` which is the `bool c` of line 30 has a reference, column 19, that is the appearance of the name `c` in an id-expression at the right hand of the initializer clause. This is a mis-bind. `param.c` should bind to `bool c in S` declared line 6. This is because this expression is a MAE (Member Access Expression) in the form of `(lhs)expr dot (rhs)id-expr`. The right hand side id-expr has a different starting scope for lookup, and that is the context of its left hand side. Members must be looked-up in the scope of their types since they must be fields of classes. Knowing that this sort of expression may appear: `MyFunc().a`, it is not enough to treat "(lhs)expr" as a reference to a type directly, since it might be any expression: we need a system that can extract a type from an expression. That is a essentially a `typeof()` feature.  
 Illustration:
 ![discovery-of-typeof-task](https://user-images.githubusercontent.com/25970839/195012831-d9e1aba4-5036-4466-a2db-678f3139ca6a.png)
 With that done, we could fix the above case:
@@ -353,7 +353,7 @@ With that done, we could fix the above case:
 
 ### SRG flattening
 
-Having a workable reference tracker is essential for a working renaming system. Because during transpilation, SRG are flatten out of existence, so each reference to any SRG content gets impacted all over the code. SRG may contain variables, user-defined-types and functions. So enums, struct, with nested structs, classes, with methods, and all possible combinations.
+Having a workable reference tracker is essential for a working renaming system. Because during transpilation, SRG are flatten out of existence, so each reference to any SRG content gets impacted all over the code. SRG may contain variables, user-defined-types and functions. So enums, struct, with nested structs, classes, with methods, and all possible combinations.  
 In the example in introduction, struct `CB` is mutated into `SRG_CB` at global scope.
 
 ### Collisions
@@ -403,15 +403,27 @@ Overrides are not as complicated since their return type is determined by the ty
 #### Homonym visitor
 
 During emission, we call the method `CodeEmitter::MigrateASTSubTree()` on all SRG members, which will in turn register a rename using `SymbolTranslation::RegisterLandingScope()`. That will act as a filter during emission to mutate the name and declaration position of transpiled symbols.
-When we do RegisterLandingScope, we swipe all the symbol family that is required to be rename. So if there are overloads, they all get a registration. For this, we use the homonym visitor. It's a facility in the class `HomonymVisitor` of `AzslcHomonymVisitor.h` file that abstracts away the `seenat` vector. It is more powerful to be certain not to leave out symbols that are related by name, but not by seenats.
+When we do RegisterLandingScope, we swipe all the symbol family that is required to be rename. So if there are overloads, they all get a registration. For this, we use the homonym visitor. It's a facility in the class `HomonymVisitor` of `AzslcHomonymVisitor.h` file that abstracts away the `seenat` vector. It is more powerful to be certain not to leave out symbols that are related by name, but not by seenats.  
 Illustration:
 ![HomonymVisitation](https://user-images.githubusercontent.com/25970839/195058186-07f422ab-152e-45e1-8cf7-265cf40e1e97.png)
 
 ##### CLI
 
-This facility is accessible by command line.
+This facility is accessible by command line.  
 Illustration:
 ![ExampleOfVisit2](https://user-images.githubusercontent.com/25970839/195058225-fa1e9a41-8a33-43d5-be10-bbcb3fb3afba.png)
+
+## Reflection
+
+AZSLc allows enough reflection so that the runtime can manage PSO/rootsig/descriptors/buffer boilerplate, for all the supported platforms without the need for any hardcode on the shader programmer end, and enough to abstract away setting of uniforms (SRG constants) into memory managed buffers by update frequency, without hardship to find their address.
+
+### --srg
+
+The SRG reflection CLI option (or --full which includes it) gives data to the runtime in a json form about all external resources.
+
+## options
+
+AZSLc will abstract access to options variable through a replacement by a function call that fetches its value from a few bits in the variant key, which itself is a uint4[] in a constant buffer. Or, through a specialization constant, or a hard constant
 
 # Advanced features
 
@@ -424,8 +436,8 @@ Internal representation of the action of CLI `--strip-unused-srgs`
 
 ## --no-ms
 
-AZSLc has a facility to forcefully remove support for multisample texture `Texture2DMS` and transform them to `Texture2D`.
-Making the shader program buildable after such a change requires adaptation of `SV_SampleIndex`, `SV_Coverage` semantics where they appear, of `Load`, `GetSamplePosition`, `GetDimensions` function call where they appear.
+AZSLc has a facility to forcefully remove support for multisample texture `Texture2DMS` and transform them to `Texture2D`. A supervariant with no MS can be generated from the same source.
+Making the shader program buildable after such a change requires adaptation of `SV_SampleIndex`, `SV_Coverage` semantics where they appear, of `Load`, `GetSamplePosition`, `GetDimensions` function call where they appear.  
 The mutation can take the form of function parameters being pulled out into local variables:
 ```c
 PSOutput mainPS(VSOutput IN, in uint sampleIndex : SV_SampleIndex) { ...
@@ -455,7 +467,7 @@ With CLI option --Zpc
 
 ## binding dependencies
 
-AZSLc can reflect on resources usage by functions (that appears to be entry points). The runtime can later create descriptors for the strict set that is active on that entry, for APIs that are sensitive about unused resources that like metal.
+AZSLc can reflect on resources usage by functions (that appears to be entry points). The runtime can later create descriptors for the strict set that is active on that entry, for APIs that are sensitive about unused resources that like metal.  
 CLI --bindingdep extract:
 ```json
 "m_texture1" : 
@@ -477,3 +489,34 @@ CLI --bindingdep extract:
 	]
 }
 ```
+
+## Emitted portable padding
+
+By using an attribute, AZSLc will recognize, compute and insert proper filling variables for resource buffers with no surpises.  
+Example:
+```c
+struct MyStructB
+{
+    int m_data;
+    [[pad_to(16)]]
+    MyStructA m_a;
+    float2 m_b;
+    [[pad_to(64)]]
+};
+```
+Will emit:
+```c
+struct MyStructB
+{
+    int m_data;
+    float3 __pad_at4;
+    ::MyStructA m_a;
+    float2 m_b;
+    float2 __pad_at40;
+    float4 __pad_at48[1];
+};
+```
+
+## vulkan input attachment
+
+For subpass support on tiled memory hardware, AZSLc can help generate proper code emitting necessary `[[vk::input_attachment_index(x)]]` attributes for `namespace=vk`. The builders must define `AZ_USE_SUBPASSINPUT` and prepend to the code a proper AzSubpassInput type.

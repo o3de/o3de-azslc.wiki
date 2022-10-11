@@ -421,9 +421,64 @@ AZSLc allows enough reflection so that the runtime can manage PSO/rootsig/descri
 
 The SRG reflection CLI option (or --full which includes it) gives data to the runtime in a json form about all external resources.
 
+
 ## options
 
-AZSLc will abstract access to options variable through a replacement by a function call that fetches its value from a few bits in the variant key, which itself is a uint4[] in a constant buffer. Or, through a specialization constant, or a hard constant
+AZSLc will abstract access to options variable through a replacement by a function call that fetches its value from a few bits in the variant key, which itself is a `uint4[]` in a constant buffer. Or through a preprocessor constant.  
+Example:
+```c
+[range(1, 64)]
+option int IntOption = 42;
+```
+Becomes:
+```c
+int GetShaderVariantKey_IntOption();
+#if defined(IntOption_OPTION_DEF)
+ static const int IntOption = IntOption_OPTION_DEF ;
+#else
+ static const int IntOption = GetShaderVariantKey_IntOption();
+#endif
+// ...
+int GetShaderVariantKey_IntOption()
+{
+    uint shaderKey = (::ExampleSRG_SRGConstantBuffer.ExampleSRG_m_SHADER_VARIANT_KEY_NAME_[0].x >> 2) & 63;
+    return (int) shaderKey;
+}
+```
+
+## root constants
+
+This input:
+```c
+rootconstant float4 varFloat4;
+rootconstant float3x3 mat3x3;
+```
+Will reflect into:
+```json
+"bufferForRootConstants" : {
+	"count" : 1,
+	"id" : "Root_Constants",
+	"index" : 0,
+	"index-merged" : 0,
+	"sizeInBytes" : 60,
+	"space" : 0,
+	"space-merged" : 0,
+	"usage" : "Read"
+},
+"inputsForRootConstants" : [ {
+		"constantByteOffset" : 0,
+		"constantByteSize" : 16,
+		"qualifiedName" : "/Root_Constants/varFloat4",
+		"typeKind" : "Predefined",
+		"typeName" : "?float4"
+	},{
+		"constantByteOffset" : 16,
+		"constantByteSize" : 44,
+		"qualifiedName" : "/Root_Constants/mat3x3",
+		"typeKind" : "Predefined",
+		"typeName" : "?float3x3"
+	} ]
+```
 
 # Advanced features
 
@@ -519,4 +574,34 @@ struct MyStructB
 
 ## vulkan input attachment
 
-For subpass support on tiled memory hardware, AZSLc can help generate proper code emitting necessary `[[vk::input_attachment_index(x)]]` attributes for `namespace=vk`. The builders must define `AZ_USE_SUBPASSINPUT` and prepend to the code a proper AzSubpassInput type.
+For subpass support on tiled memory hardware, AZSLc can help generate compatible code.  
+Example:
+```c
+ShaderResourceGroup SRG : slot1
+{
+    [[input_attachment_index(0)]]
+    SubpassInput<float4> m_sub;
+}
+Result with CLI `--namespace=vk`
+```c
+#if !defined(AZ_USE_SUBPASSINPUT)
+  class SubpassInputStub
+  {
+    float4 SubpassLoad(){return (float4)0;}
+  };
+  class SubpassInputStubMS
+  {
+    float4 SubpassLoad(int sampleIndex){return (float4)0;}
+  };
+  #define SubpassInput SubpassInputStub
+  #define SubpassInputMS SubpassInputStubMS
+#endif
+
+#ifdef AZ_USE_SUBPASSINPUT
+ [[vk::input_attachment_index(0)]]
+ [[vk::binding(0, 0)]]
+#else
+ static
+#endif
+SubpassInput SRG_m_sub;
+```

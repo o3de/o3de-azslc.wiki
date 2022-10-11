@@ -195,12 +195,12 @@ output:
 </pre>
 
 ## Partially understand semantics
-AZSLc has inhouse semantic intelligence, it keeps track of scopes as it visits the AST. It will register all symbols into a symbol table, and construct a partial intermediate representation of the program, in a memory model. That model is mostly the symbol table, with each symbol being a specific C++ structure with dedicated fields. E.g. variables have a `VarInfo` C++ type that holds: its identifier; its type identifier; an attempted boxed value of a folded integer constant, in case the initializer could be understood; whether it belongs to an SRG; and others.
+AZSLc has inhouse semantic intelligence, it keeps track of scopes as it visits the AST. It will register all symbols into a symbol table, and construct a partial intermediate representation of the program, in a memory model. That model is mostly the symbol table, with each symbol being a specific C++ structure with dedicated fields. E.g. variables have a `VarInfo` C++ type that holds: its identifier; its type identifier; an attempted boxed value of a folded integer constant, in case the initializer could be understood; whether it belongs to an SRG; and others. There is also `FuncInfo` for functions, `SRGInfo`, `ClassInfo` etc.
 
 ### Seenats
 
 AZSLc can also perfom lookups. During AST visit it will notice all occurrence of id-expression, which are when the programmer refers to a symbol by name.  And it will lookup, what symbol it refers to. AZSLc uses the current scope, and the id-expression qualification to resolve the lookup.
-However, the language doesn't support frontend namespaces (it has limited **internal** support: SRG are namespaces), and lookup doesn't support `using namespace` or `using anything`. However, lookup is able to do iterative scope creep (bind to nearest symbol = shadowing of more distant symbols), and recursive class inheritance field access (it will find base members). For functions, it is also capable or resolving what candidate is called at a call site of a function, if that function has multiple overloads (with some limitations, if it his a limitation it will bind to an umbrella symbol called the overload-set).  
+However, the language doesn't support frontend namespaces (it has limited **internal** support: SRG are namespaces), and lookup doesn't support `using namespace` or `using anything`. However, lookup is able to do iterative scope creep (bind to nearest symbol = shadowing of more distant symbols), and recursive class inheritance field access (it will find base members). For functions, it is also capable or resolving what candidate is called at a call site of a function, if that function has multiple overloads (with some limitations, if it hits a limitation it will bind to an umbrella symbol called the overload-set).  
 The seenats is a vector that any symbol holds, and that lists all mention to itself throughout the program.
 
 Example:
@@ -336,10 +336,9 @@ float4 MainPS(float2 uv : TEXCOORD0) : SV_Target0
 }
 ```
 
-The regexp would search for `SRG::mat.color` occurrences and replace with a transformed getter. In the case presented above it would cause a false positive. We could chose to force the usage of `::SRG::mat.color` but in most standard cases with no shadowing it would be unnatural.
+The regexp would search for `SRG::mat.color` occurrences and replace with a transformed getter. In the case presented above it would cause a false positive. We could chose to force the usage of `::SRG::mat.color` but in most standard cases with no shadowing it would be unnatural. Also non-intuitive for programmers starting with AZSL which risks causing frustration and losing users. Also, SRG can host functions, access to variables within that scope needn't be qualified; for all these reasons, to make it work in that natural and robust way, a proper lookup system is needed.
 
-That observation lead to the implementation of the symbol table and name lookup system.
-Lookup may be varyingly qualified. Fully `::SRG::mat.color`, partially `SRG::mat.color` or unqualified `mat.color`. In AZSLc internal parlance, partially-qualified=unqualified (⚠️ which is historically in contradiction with the C++ standard)
+Lookup may be varyingly qualified. Fully `::SRG::mat.color`, partially `SRG::mat.color` or unqualified `mat.color`. In AZSLc internal parlance, partially-qualified is treated as unqualified and is stored in tainted type `UnqualifiedName` (⚠️ historically in contradiction with the C++ standard parlance).
 
 ### Type tracker
 

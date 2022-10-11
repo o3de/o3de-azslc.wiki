@@ -342,9 +342,14 @@ Lookup may be varyingly qualified. Fully `::SRG::mat.color`, partially `SRG::mat
 
 ### Type tracker
 
-Robustification of the reference tracker, after notice of problems in case of unresolved lookup scopes because of lacking semantic data.
-Example of the problem in early naive AZSLc versions:
+Flaws in the reference tracker got noticed case of unresolved lookup context because of lacking semantic data.
+Example in an early naïve AZSLc version:
 ![image](https://user-images.githubusercontent.com/25970839/194540062-fea0e61b-e19e-4941-8c5c-bbf191b29ade.png)
+In that --dumpsym we notice that `/func/c` which is the `bool c` of line 30 has a reference, column 19, that is the appearance of the name `c` in an id-expression at the right hand of the initializer clause. This is a mis-bind. `param.c` should bind to `bool c in S` declared line 6. This is because this expression is a MAE (Member Access Expression) in the form of `(lhs)expr dot (rhs)id-expr`. The right hand side id-expr has a different starting scope for lookup, and that is the context of its left hand side. Members must be looked-up in the scope of their types since they must be fields of classes. Knowing that this sort of expression may appear: `MyFunc().a`, it is not enough to treat "(lhs)expr" as a reference to a type directly, since it might be any expression: we need a system that can extract a type from an expression. That is a essentially a `typeof()` feature.
+Illustration:
+![discovery-of-typeof-task](https://user-images.githubusercontent.com/25970839/195012831-d9e1aba4-5036-4466-a2db-678f3139ca6a.png)
+With that done, we could fix the above case:
+![image](https://user-images.githubusercontent.com/25970839/195013240-255af5af-9efc-475b-aaa3-befa6776735b.png)
 
 ### Overloaded and overriden functions
 

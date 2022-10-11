@@ -395,7 +395,23 @@ Source: https://github.com/o3de/o3de-azslc/blob/727f031231c609f5a77af540a4e8d0ef
 
 ### Overloaded and overriden functions
 
+If you recall `MyFunc().a` which served as an example in an previous paragraph, we deduced that we needed `typeof()` as a feature to detect the type of `expr` in `expr dot id-expr`. In the case of functions, it's their return type that will give us the `typeof(expr)`. If we have only one function, the return type is registered in the `FunctionInfo` of the symbol table. However, we also have inheritance, from `class` and `interface` which will allow for covariant return type. And we have overloading, which also accepts differing return types. In AZSLc we call the later heterogeneous return types.
+In a word, to be able to determine the return type of `MyFunc()` in `MyFunc().a` we need to take into account the call-expression and do overload resolution. To do so, we use a metal symbol of kind `OverloadSetInfo` which stores all the functions participating in an overload (only in the same scope in AZSL. There is no such thing as ADL in AZSL. That is one of the reasons namespaces are not supported).
+The method `SemanticOrchestrator::ResolveOverload` does the search and match. We can have failures in cases of unregistered types being used, especially all of the fundamental types (Texture2D, matrix<,,>, etc.) which have not been described by hardcode, therefore AZSLc treats typeof resolution failures silent and attempt to cope. Normally we only need to perform transpilation on SRG content, and fundamental types should not be able to have paths to SRG user content, so the codebase made the economy of their description. One exception is `Buffer<SRG::CB>.Get(..)` type of construct. The fundamental type `Buffer<>` being template, its member functions may return types that needs transpiling action (rename/flatten). It's an open flaw of AZSLc today.
+Overrides are not as complicated since their return type is determined by the type of the object the method is called from.
+
 #### Homonym visitor
+
+During emission, we call the method `CodeEmitter::MigrateASTSubTree()` on all SRG members, which will in turn register a rename using `SymbolTranslation::RegisterLandingScope()`. That will act as a filter during emission to mutate the name and declaration position of transpiled symbols.
+When we do RegisterLandingScope, we swipe all the symbol family that is required to be rename. So if there are overloads, they all get a registration. For this, we use the homonym visitor. It's a facility in the class `HomonymVisitor` of `AzslcHomonymVisitor.h` file that abstracts away the `seenat` vector. It is more powerful to be certain not to leave out symbols that are related by name, but not by seenats.
+Illustration:
+![HomonymVisitation](https://user-images.githubusercontent.com/25970839/195058186-07f422ab-152e-45e1-8cf7-265cf40e1e97.png)
+
+##### CLI
+
+This facility is accessible by command line.
+Illustration:
+![ExampleOfVisit2](https://user-images.githubusercontent.com/25970839/195058225-fa1e9a41-8a33-43d5-be10-bbcb3fb3afba.png)
 
 # Advanced features
 

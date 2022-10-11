@@ -351,6 +351,48 @@ Illustration:
 With that done, we could fix the above case:
 ![image](https://user-images.githubusercontent.com/25970839/195013240-255af5af-9efc-475b-aaa3-befa6776735b.png)
 
+### SRG flattening
+
+Having a workable reference tracker is essential for a working renaming system. Because during transpilation, SRG are flatten out of existence, so each reference to any SRG content gets impacted all over the code. SRG may contain variables, user-defined-types and functions. So enums, struct, with nested structs, classes, with methods, and all possible combinations.
+In the example in introduction, struct `CB` is mutated into `SRG_CB` at global scope.
+
+### Collisions
+
+Since SRG are flattened, all these symbols are no longer protected by the namespace that the SRG constitutes. In the case of `SRG_CB` there could have been a symbol existing with this name already, to avoid spurious collisions AZSLc detects and palliate those cases.
+
+Example:
+```c
+ShaderResourceGroupSemantic s1 { FrequencyId = 1; };
+
+void SRG_CB(){}; // attack
+
+ShaderResourceGroup SRG : s1
+{
+    struct CB
+    {
+        float4 color;
+    };
+    ConstantBuffer<CB> m_uniforms;
+};
+```
+Transpiles to:
+```c
+void SRG_CB(){} 
+
+struct SRG_CB1
+{
+    float4 color;
+};
+ConstantBuffer <::SRG_CB1> SRG_m_uniforms : register(b0, space0);
+```
+
+### Flattening order problem
+
+When we flatten during transpilation, it's not headache free, here is a demonstration of how slang does it:
+![slang_emission_flat](https://user-images.githubusercontent.com/25970839/195015421-b45d8cb0-fc0c-478f-87e0-793c537db6f4.png)
+In AZSLc, to respect that pattern, there is a constraint solver. We use a pass where we establish dependency links between symbols.
+Source: https://github.com/o3de/o3de-azslc/blob/727f031231c609f5a77af540a4e8d0efae203163/src/AzslcSymbolAggregator.cpp#L246
+
 ### Overloaded and overriden functions
 
 #### Homonym visitor

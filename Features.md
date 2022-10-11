@@ -424,4 +424,56 @@ Internal representation of the action of CLI `--strip-unused-srgs`
 
 ## --no-ms
 
+AZSLc has a facility to forcefully remove support for multisample texture `Texture2DMS` and transform them to `Texture2D`.
+Making the shader program buildable after such a change requires adaptation of `SV_SampleIndex`, `SV_Coverage` semantics where they appear, of `Load`, `GetSamplePosition`, `GetDimensions` function call where they appear.
+The mutation can take the form of function parameters being pulled out into local variables:
+```c
+PSOutput mainPS(VSOutput IN, in uint sampleIndex : SV_SampleIndex) { ...
+```
+into:
+```c
+PSOutput mainPS(VSOutput IN) { uint sampleIndex = 0; ...
+```
+More information by referring to the feature test https://github.com/o3de/o3de-azslc/blob/development/tests/Advanced/texture2DMS-to-texture2D.azsl
+
 # Misc
+
+## line number
+
+AZSLc tracks the currently emitted line count and if a discrepancy is observed with the original source file line for the currently emitted symbol, it will readjust, example:
+```c
+#line 49 "C:/Users/siliconvoodoo/AppData/Local/Temp/tmp-297685u6hDk09wCiZ"
+float2 PassSrg_GetSamplePosition( int sampleIndex )
+{
+  return float2(0, 0)+ float2(0, 0)+ float2(0, 0);
+}
+```
+
+## matrix storage requalification
+
+With CLI option --Zpc
+
+## binding dependencies
+
+AZSLc can reflect on resources usage by functions (that appears to be entry points). The runtime can later create descriptors for the strict set that is active on that entry, for APIs that are sensitive about unused resources that like metal.
+CLI --bindingdep extract:
+```json
+"m_texture1" : 
+{
+	"binding" : 
+	{
+		"count" : 1,
+		"index" : 1,
+		"index-merged" : 1,
+		"space" : 0,
+		"space-merged" : 0,
+		"type" : "SRV"
+	},
+	"dependentFunctions" : 
+	[
+		"PSMain",
+		"PSMain2",
+		"PSMainCoverage"
+	]
+}
+```

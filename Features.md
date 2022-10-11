@@ -582,6 +582,7 @@ ShaderResourceGroup SRG : slot1
     [[input_attachment_index(0)]]
     SubpassInput<float4> m_sub;
 }
+```
 Result with CLI `--namespace=vk`
 ```c
 #if !defined(AZ_USE_SUBPASSINPUT)
@@ -604,4 +605,21 @@ Result with CLI `--namespace=vk`
  static
 #endif
 SubpassInput SRG_m_sub;
+```
+
+## Help with visibly risky packing
+
+AZSLc can assist with detection of common problems with resources, such as this case:
+```c
+ShaderResourceGroupSemantic ExampleBinding { FrequencyId = 0; };
+ShaderResourceGroup ExampleSRG : ExampleBinding
+{
+    float3x3 mat;
+    bool b;
+};
+```
+Which results in:  
+```
+error #131: Detected potential alignment issues related with DXC flag '-fvk-use-dx-layout'.
+- A 'float2' variable should be added before the variable 'b' in 'ShaderResourceGroup /ExampleSRG/b' at Line number 5
 ```

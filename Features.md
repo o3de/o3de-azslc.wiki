@@ -195,6 +195,8 @@ output:
 During maintenance or debugging, or for curiosity, you can display an azsl input parsed AST in the form of a GUI tree, using `launch_grun.bat` script: (don't hesitate to use your browser "open image in new tab" to get non-rescaled pixels)  
 ![image](https://user-images.githubusercontent.com/25970839/196672444-b48644b3-189d-4113-bad4-6cbf921f3808.png)
 
+You will need to have a version of the JDK installed. This is also a requirement for regenerating the parser in case of grammar changes.
+
 ## Partially understand semantics
 AZSLc has inhouse semantic intelligence, it keeps track of scopes as it visits the AST. It will register all symbols into a symbol table, and construct a partial intermediate representation of the program, in a memory model. That model is mostly the symbol table, with each symbol being a specific C++ structure with dedicated fields. E.g. variables have a `VarInfo` C++ type that holds: its identifier; its type identifier; an attempted boxed value of a folded integer constant, in case the initializer could be understood; whether it belongs to an SRG; and others. There is also `FuncInfo` for functions, `SRGInfo`, `ClassInfo` etc.
 

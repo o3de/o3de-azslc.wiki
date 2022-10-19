@@ -419,8 +419,67 @@ AZSLc allows enough reflection so that the runtime can manage PSO/rootsig/descri
 
 ### --srg
 
-The SRG reflection CLI option (or --full which includes it) gives data to the runtime in a json form about all external resources.
-
+The SRG reflection CLI option (or --full which includes it) gives data to the runtime in a json form about all external resources.  
+For instance  
+```c
+ShaderResourceGroup SRG : slot1
+{
+    struct CB
+    {
+        float4 color;
+    };
+    ConstantBuffer<CB> m_uniforms;
+    float4 intensityScale;
+};
+```
+Built with `--srg` passed, gives:  
+```json
+"ShaderResourceGroups" : 
+[
+	{
+		"bindingSlot" : 1,
+		"bufferForSRGConstants" : 
+		{
+			"count" : 1,
+			"id" : "SRG",
+			"index" : 0,
+			"index-merged" : 0,
+			"space" : 0,
+			"space-merged" : 0,
+			"usage" : "Read"
+		},
+		"id" : "SRG",
+		"inputsForBufferViews" : 
+		[
+			{
+				"count" : 1,
+				"id" : "m_uniforms",
+				"index" : 1,
+				"index-merged" : 1,
+				"space" : 0,
+				"space-merged" : 0,
+				"stride" : 16,
+				"type" : "ConstantBuffer<CB>",
+				"usage" : "Read"
+			}
+		],
+		"inputsForImageViews" : [],
+		"inputsForSRGConstants" : 
+		[
+			{
+				"constantByteOffset" : 0,
+				"constantByteSize" : 16,
+				"constantId" : "intensityScale",
+				"qualifiedName" : "/SRG/intensityScale",
+				"typeDimensions" : [],
+				"typeKind" : "Predefined",
+				"typeName" : "?float4"
+			}
+		],
+		"inputsForSamplers" : [],
+	}
+```
+The runtime can use this reflection data to prepare the buffers bound to the shader. The builders will populate and seal a `AZ::RHI::ShaderResourceGroupLayout` type at asset processing time. Later used by, e.g. AZ::DX12's RHI implementation `PipelineLayout::Init`.
 
 ## options
 

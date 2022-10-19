@@ -479,7 +479,7 @@ Built with `--srg` passed, gives:
 		"inputsForSamplers" : [],
 	}
 ```
-The runtime can use this reflection data to prepare the buffers bound to the shader. The builders will populate and seal a `AZ::RHI::ShaderResourceGroupLayout` type at asset processing time. Later used by, e.g. AZ::DX12's RHI implementation `PipelineLayout::Init`.
+In o3de, the runtime can use this reflection data to prepare the buffers bound to the shader. The builders will populate and seal a `AZ::RHI::ShaderResourceGroupLayout` type at asset processing time. Later used by, e.g. AZ::DX12's RHI implementation `PipelineLayout::Init`.
 
 ## options
 
@@ -577,7 +577,56 @@ float2 PassSrg_GetSamplePosition( int sampleIndex )
 
 ## matrix storage requalification
 
-With CLI option --Zpc
+With CLI option --Zpc/--Zpr matrices which are resources (extern) will be decorated with a qualifier.  
+Example:  
+```c
+ShaderResourceGroupSemantic slot1{ FrequencyId = 1; };
+
+rootconstant float3x3 mat3x3;
+
+ShaderResourceGroup SRG : slot1
+{
+    float4x4 mat4x4;
+};
+
+float4 MainPS() : SV_Target0
+{
+    float2x2 local;
+    return 0;
+}
+```
+Built with `--Zpr` becomes:
+
+```c
+float3x3 GetShaderRootConst_Root_Constants_mat3x3();
+
+static const float3x3 _g_Root_Constants_mat3x3 = GetShaderRootConst_Root_Constants_mat3x3();
+
+struct SRG_SRGConstantsStruct
+{
+    row_major float4x4 SRG_mat4x4;
+};
+
+ConstantBuffer<::SRG_SRGConstantsStruct> SRG_SRGConstantBuffer : register(b0, space0);
+
+float4 MainPS() :SV_Target0
+{
+  float2x2 local ;
+  return 0 ;
+} 
+
+struct Root_Constants
+{
+    row_major float3x3 mat3x3;
+};
+
+ConstantBuffer<::Root_Constants> rootconstantsCB : register(b0, space1);
+
+float3x3 GetShaderRootConst_Root_Constants_mat3x3()
+{
+    return ::rootconstantsCB.mat3x3;
+}
+```
 
 ## binding dependencies
 
@@ -682,3 +731,5 @@ Which results in:
 error #131: Detected potential alignment issues related with DXC flag '-fvk-use-dx-layout'.
 - A 'float2' variable should be added before the variable 'b' in 'ShaderResourceGroup /ExampleSRG/b' at Line number 5
 ```
+
+## 

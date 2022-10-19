@@ -91,10 +91,6 @@ float GetShaderRootConst_Root_Constants_varFloat()
 
 You note the automatic generated struct `Root_Constants` and its attribute. In case of --namespace=dx AZSLc will generate a constant buffer holder.
 
-## Internals
-
-![AZSLc-internals](https://user-images.githubusercontent.com/25970839/194526734-c23ab7f3-14da-4a1e-9604-72cfd2543a0e.png)
-
 ## Command line options
 
 <pre>
@@ -733,6 +729,12 @@ error #131: Detected potential alignment issues related with DXC flag '-fvk-use-
 ```
 
 # Internal
+
+## Software chart
+
+Here is the most wide-angle view of the design:
+
+![AZSLc-internals](https://user-images.githubusercontent.com/25970839/194526734-c23ab7f3-14da-4a1e-9604-72cfd2543a0e.png)
 
 ## Detail about dual symbol table
 

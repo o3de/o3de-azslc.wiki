@@ -633,7 +633,24 @@ float3x3 GetShaderRootConst_Root_Constants_mat3x3()
 
 ## attributes
 
-For certain API like vulkan it can be necessary to pass decorate the shader with more metadata. Attributes that DXC for spirv can understand may be passed and can be filtered by namespace activation (CLI `--namespace=` option).
+### verbatim
+
+In certain situations it can be desired to pass snippets of code that AZSL can't tolerate as valid entry syntax, but are nonetheless necessary. In that case, one may use the `verbatim` attribute.
+
+Example:
+```c
+ShaderResourceGroupSemantic slot1{ FrequencyId = 1; };
+ShaderResourceGroup SRG : slot1
+{
+    [[verbatim("globallycoherent")]]
+    float3 var;
+};
+```
+This is no longer needed since 1.8.8 now accepts `globallycoherent` as a keyword, but you may encounter a similar situation that this construct can perhaps lift you out of.
+
+#### platform filtered
+
+The attribute can be activated conditionally to the command line option by using a namespace name that acts as a filter.
 
 Example, as input:
 ```c
@@ -644,12 +661,28 @@ static bool b;
 ```
 compile with CLI `--namespace=dx` results:
 ```c
-// HLSL emission by AZSL Compiler 1.8.11 Win64
-#line 1 "C:/Users/VIVIEN~1.ODD/AppData/Local/Temp/tmp-24300NAm7hfF3AICj"
 void f();
-#line 4 "C:/Users/VIVIEN~1.ODD/AppData/Local/Temp/tmp-24300NAm7hfF3AICj"
 #define PLATFORM DX
 static bool b;
+```
+
+#### global filter
+
+Using the global reserved name as an attribute namespace will emit all the content at the beginning of the output. eg:  
+```c
+static bool b = false;
+void f(){}
+[[global::random_attr("stuff")]]
+[[global::output_format(0, "FMT_32_R")]]
+[[global::verbatim("#include \"header.azsli\"")]]
+```
+Results in  
+```c
+[[random_attr("stuff")]]
+#pragma OutputFormatHint(target 0 FMT_32_R)
+#include "header.azsli"
+static bool b = false ;
+void f(){} 
 ```
 
 ## binding dependencies

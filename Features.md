@@ -631,6 +631,27 @@ float3x3 GetShaderRootConst_Root_Constants_mat3x3()
 }
 ```
 
+## attributes
+
+For certain API like vulkan it can be necessary to pass decorate the shader with more metadata. Attributes that DXC for spirv can understand may be passed and can be filtered by namespace activation (CLI `--namespace=` option).
+
+Example, as input:
+```c
+void f();
+[[dx::verbatim("#define PLATFORM DX")]]
+[[vk::verbatim("#define PLATFORM VK")]]
+static bool b;
+```
+compile with CLI `--namespace=dx` results:
+```c
+// HLSL emission by AZSL Compiler 1.8.11 Win64
+#line 1 "C:/Users/VIVIEN~1.ODD/AppData/Local/Temp/tmp-24300NAm7hfF3AICj"
+void f();
+#line 4 "C:/Users/VIVIEN~1.ODD/AppData/Local/Temp/tmp-24300NAm7hfF3AICj"
+#define PLATFORM DX
+static bool b;
+```
+
 ## binding dependencies
 
 AZSLc can reflect on resources usage by functions (that appears to be entry points). The runtime can later create descriptors for the strict set that is active on that entry, for APIs that are sensitive about unused resources that like metal.  

@@ -40,7 +40,7 @@ D:\> cd GIT\3p-package-source\
 D:\> python ..\3p-package-scripts\o3de_package_scripts\build_package.py --search_path . azslc-1.8.9-rev1-windows
 ```
 If this step is successful the following files will be generated:
-* D:\GIT\3p-package-source\packages\:  
+* D:\GIT\3p-package-source\packages\ :  
 > azslc-1.8.9-rev1-windows.PackageInfo.json  
 > azslc-1.8.9-rev1-windows.tar.xz  
 > azslc-1.8.9-rev1-windows.tar.xz.content.SHA256SUMS  

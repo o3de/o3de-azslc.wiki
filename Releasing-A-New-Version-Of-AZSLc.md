@@ -1,1 +1,29 @@
-TODO
+In summary, releasing a new version of AZSLc is accomplished with the following steps:
+1. Clone AZSlc at the `development` branch. If the tag doesn't exist, create a tag based on the version described in [AzslcMain.cpp](https://github.com/o3de/o3de-azslc/blob/061f80f8accd332710430b56f89de254618667ab/src/AzslcMain.cpp#L22). The tag should be pushed to the `upstream` repository: https://github.com/o3de/o3de-azslc.git.  
+```
+> git tag -a 1.8.9
+> git push upstream 1.8.9
+```
+Remark: For the rest of the instructions the version number `1.8.9` will be used.  
+  
+2. Clone [https://github.com/o3de/3p-package-scripts.git](https://github.com/o3de/3p-package-scripts.git), at the `main` branch.  
+  
+3. Clone [https://github.com/o3de/3p-package-source.git](https://github.com/o3de/3p-package-source.git), at the `main` branch.  
+  
+4. Now we need to update both the `"git_tag"` and `"package_version"` properties in [3p-package-source/package-system/azslc/build_config.json](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package-system/azslc/build_config.json#L3):  
+```json
+   ...
+   "git_tag":"1.8.9",
+   ...
+   "package_version":"1.8.9-rev1",
+   ...
+```
+
+5. Now let's update the new package name for each host platform: Windows, Linux and MacOS:  
+> **Windows**:  
+> > Update `"build_from_source"` section of this json file [ 3p-package-source/package_build_list_host_windows.json ](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package_build_list_host_windows.json#L9). You should only replace the name of the json key called `"azslc-<x.y.z>-rev1-windows"` with the new version. In this example the new name will be: `"azslc-<1.8.9>-rev1-windows"`.  
+> > Update `"build_from_folder"` section of the same json file [ 3p-package-source/package_build_list_host_windows.json ](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package_build_list_host_windows.json#L68). You should only replace the name of the json key called `"azslc-<x.y.z>-rev1-windows"` with the new version. In this example the new name will be: `"azslc-<1.8.9>-rev1-windows"`.  
+  
+> **Linux**:
+> > Update `"build_from_source"` section of this json file [ 3p-package-source/package_build_list_host_linux.json ](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package_build_list_host_linux.json#L34). You should only replace the name of the json key called `"azslc-<x.y.z>-rev1-linux"` with the new version. In this example the new name will be: `"azslc-<1.8.9>-rev1-linux"`.  
+> > Update `"build_from_folder"` section of the same json file [ 3p-package-source/package_build_list_host_linux.json ](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package_build_list_host_linux.json##L66). You should only replace the name of the json key called `"azslc-<x.y.z>-rev1-linux"` with the new version. In this example the new name will be: `"azslc-<1.8.9>-rev1-linux"`.  

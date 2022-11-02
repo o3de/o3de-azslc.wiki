@@ -46,3 +46,35 @@ If this step is successful the following files will be generated:
 > azslc-1.8.9-rev1-windows.tar.xz.content.SHA256SUMS  
 > azslc-1.8.9-rev1-windows.tar.xz.SHA256SUMS  
   
+8. On a Linux machine generate the new package for linux, in this example it will be called `azslc-1.8.9-rev1-linux`:  
+```
+$ cd ~/GIT/3p-package-source/
+$ python ../3p-package-scripts/o3de_package_scripts/build_package.py --search_path . azslc-1.8.9-rev1-linux
+```
+If this step is successful the following files will be generated:
+* ~/GIT/3p-package-source/packages/ :  
+> azslc-1.8.9-rev1-linux.PackageInfo.json  
+> azslc-1.8.9-rev1-linux.tar.xz  
+> azslc-1.8.9-rev1-linux.tar.xz.content.SHA256SUMS  
+> azslc-1.8.9-rev1-linux.tar.xz.SHA256SUMS  
+  
+9. On a Mac machine generate the new package for MacOS, in this example it will be called `azslc-1.8.9-rev1-mac`:  
+```
+$ cd ~/GIT/3p-package-source/
+$ python ../3p-package-scripts/o3de_package_scripts/build_package.py --search_path . azslc-1.8.9-rev1-mac
+```
+If this step is successful the following files will be generated:
+* ~/GIT/3p-package-source/packages/ :  
+> azslc-1.8.9-rev1-mac.PackageInfo.json  
+> azslc-1.8.9-rev1-mac.tar.xz  
+> azslc-1.8.9-rev1-mac.tar.xz.content.SHA256SUMS  
+> azslc-1.8.9-rev1-mac.tar.xz.SHA256SUMS  
+  
+10. Submit all packages generated in steps 7, 8 & 9 to a trusted o3de maintainer so it can be uploaded into a staging S3 bucket.  
+  
+11. The trusted o3de maintainer will issue a request for promotion to production.
+
+12. Modify the engine code to reference the new packages:  
+> Windows:  
+> >  "D:\GIT\o3de\cmake\3rdParty\Platform\Windows\BuiltInPackages_windows.cmake" 
+  

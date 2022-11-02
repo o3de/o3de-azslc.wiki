@@ -77,10 +77,16 @@ If this step is successful the following files will be generated:
 12. AFTER there's confirmation that the AZSLc packages have been promoted to production, proceed to modify the engine code to reference the new packages:  
 Remark: These steps can be done with a single PR using the same machine (unlike steps 7, 8 & 9). 
 > Windows:  
-> >  ["D:\GIT\o3de\cmake\3rdParty\Platform\Windows\BuiltInPackages_windows.cmake"](https://github.com/o3de/o3de/blob/5dea22350f8156f3a1acf29d0798325351e92432/cmake/3rdParty/Platform/Windows/BuiltInPackages_windows.cmake#L52)  
+> >  ["D:\GIT\o3de\cmake\3rdParty\Platform\Windows\BuiltInPackages_windows.cmake"](https://github.com/o3de/o3de/blob/5dea22350f8156f3a1acf29d0798325351e92432/cmake/3rdParty/Platform/Windows/BuiltInPackages_windows.cmake#L52).  
+  
 > Linux:  
 > >  ["D:\GIT\o3de\cmake\3rdParty\Platform\Linux\BuiltInPackages_linux.cmake"](https://github.com/o3de/o3de/blob/5dea22350f8156f3a1acf29d0798325351e92432/cmake/3rdParty/Platform/Linux/BuiltInPackages_linux.cmake#L42).  
+  
 > Mac:  
 > >  ["D:\GIT\o3de\cmake\3rdParty\Platform\Mac\BuiltInPackages_mac.cmake"](https://github.com/o3de/o3de/blob/5dea22350f8156f3a1acf29d0798325351e92432/cmake/3rdParty/Platform/Mac/BuiltInPackages_mac.cmake#L47).  
-For all three files mentioned above simply update the `PACKAGE_NAME` and `PACKAGE_HASH`. The `PACKAGE_HASH`
+  
+For all three files mentioned above simply update the `PACKAGE_NAME` and `PACKAGE_HASH`. The `PACKAGE_HASH` is found in the `GIT\3p-package-source\packages\` folder, inside the file name `azslc-<version>-rev1-<platform>.tar.xz.SHA256SUMS`.  
+  
+13. Submit the PR from step 12 and once it is merged the job is complete.  
+
   

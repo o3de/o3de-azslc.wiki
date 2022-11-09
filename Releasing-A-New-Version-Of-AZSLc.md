@@ -32,7 +32,7 @@ Remark: For the rest of the instructions the version number `1.8.9` will be used
 > > Update `"build_from_source"` section of this json file [ 3p-package-source/package_build_list_host_darwin.json ](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package_build_list_host_darwin.json#40). You should only replace the name of the json key called `"azslc-<x.y.z>-rev1-mac"` with the new version. In this example the new name will be: `"azslc-1.8.9-rev1-mac"`.  
 > > Update `"build_from_folder"` section of the same json file [ 3p-package-source/package_build_list_host_darwin.json ](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package_build_list_host_darwin.json##95). You should only replace the name of the json key called `"azslc-<x.y.z>-rev1-mac"` with the new version. In this example the new name will be: `"azslc-1.8.9-rev1-mac"`.  
   
-6. Submit a single Pull Request for changes done in https://github.com/o3de/3p-package-source at Steps 4 & 5. (Continue with the checklist while the PR is pending, but it must be approved and merged prior to the final merge in o3de).
+6. Submit a single Pull Request for changes done in https://github.com/o3de/3p-package-source at Steps 4 & 5. (Continue with the checklist while the PR is pending, but it must be approved and merged prior to the final merge in o3de, step 15).
   
 7. Install required python packages "boto3" and "certifi"
 ```

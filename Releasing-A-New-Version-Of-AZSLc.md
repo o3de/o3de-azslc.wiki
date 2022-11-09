@@ -92,6 +92,6 @@ Remark: These steps can be done with a single PR using the same machine (unlike 
   
 For all three files mentioned above simply update the `PACKAGE_NAME` and `PACKAGE_HASH`. The `PACKAGE_HASH` is found in the `GIT\3p-package-source\packages\` folder, inside the file name `azslc-<version>-rev1-<platform>.tar.xz.SHA256SUMS`.  
   
-14. Submit the PR from step 12 and once it is merged the job is complete.  
+14. Submit the PR from step 12 (include a link in the description to the 3p-package-source PR from step 6) and once it is merged the job is complete.  
 
   

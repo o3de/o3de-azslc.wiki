@@ -34,7 +34,12 @@ Remark: For the rest of the instructions the version number `1.8.9` will be used
   
 6. Submit a single Pull Request for changes done in https://github.com/o3de/3p-package-source at Steps 4 & 5.
   
-7. On a Windows machine generate the new package for windows, in this example it will be called `azslc-1.8.9-rev1-windows`:  
+7. Install required python packages "boto3" and "certifi"
+```
+D:\> pip install boto3 certifi
+```
+
+8. On a Windows machine generate the new package for windows, in this example it will be called `azslc-1.8.9-rev1-windows`:  
 ```
 D:\> cd GIT\3p-package-source\
 D:\> python ..\3p-package-scripts\o3de_package_scripts\build_package.py --search_path . azslc-1.8.9-rev1-windows
@@ -46,7 +51,7 @@ If this step is successful the following files will be generated:
 > azslc-1.8.9-rev1-windows.tar.xz.content.SHA256SUMS  
 > azslc-1.8.9-rev1-windows.tar.xz.SHA256SUMS  
   
-8. On a Linux machine generate the new package for linux, in this example it will be called `azslc-1.8.9-rev1-linux`:  
+9. On a Linux machine generate the new package for linux, in this example it will be called `azslc-1.8.9-rev1-linux`:  
 ```
 $ cd ~/GIT/3p-package-source/
 $ python ../3p-package-scripts/o3de_package_scripts/build_package.py --search_path . azslc-1.8.9-rev1-linux
@@ -58,7 +63,7 @@ If this step is successful the following files will be generated:
 > azslc-1.8.9-rev1-linux.tar.xz.content.SHA256SUMS  
 > azslc-1.8.9-rev1-linux.tar.xz.SHA256SUMS  
   
-9. On a Mac machine generate the new package for MacOS, in this example it will be called `azslc-1.8.9-rev1-mac`:  
+10. On a Mac machine generate the new package for MacOS, in this example it will be called `azslc-1.8.9-rev1-mac`:  
 ```
 $ cd ~/GIT/3p-package-source/
 $ python ../3p-package-scripts/o3de_package_scripts/build_package.py --search_path . azslc-1.8.9-rev1-mac
@@ -70,11 +75,11 @@ If this step is successful the following files will be generated:
 > azslc-1.8.9-rev1-mac.tar.xz.content.SHA256SUMS  
 > azslc-1.8.9-rev1-mac.tar.xz.SHA256SUMS  
   
-10. Submit all packages generated in steps 7, 8 & 9 to a trusted o3de maintainer so it can be uploaded into a staging S3 bucket.  
+11. Submit all packages generated in steps 7, 8 & 9 to a trusted o3de maintainer so it can be uploaded into a staging S3 bucket.  
   
-11. The trusted o3de maintainer will issue a request for promotion to production.
+12. The trusted o3de maintainer will issue a request for promotion to production.
 
-12. AFTER there's confirmation that the AZSLc packages have been promoted to production, proceed to modify the engine code to reference the new packages:  
+13. AFTER there's confirmation that the AZSLc packages have been promoted to production, proceed to modify the engine code to reference the new packages:  
 Remark: These steps can be done with a single PR using the same machine (unlike steps 7, 8 & 9). 
 > Windows:  
 > >  ["D:\GIT\o3de\cmake\3rdParty\Platform\Windows\BuiltInPackages_windows.cmake"](https://github.com/o3de/o3de/blob/5dea22350f8156f3a1acf29d0798325351e92432/cmake/3rdParty/Platform/Windows/BuiltInPackages_windows.cmake#L52).  
@@ -87,6 +92,6 @@ Remark: These steps can be done with a single PR using the same machine (unlike 
   
 For all three files mentioned above simply update the `PACKAGE_NAME` and `PACKAGE_HASH`. The `PACKAGE_HASH` is found in the `GIT\3p-package-source\packages\` folder, inside the file name `azslc-<version>-rev1-<platform>.tar.xz.SHA256SUMS`.  
   
-13. Submit the PR from step 12 and once it is merged the job is complete.  
+14. Submit the PR from step 12 and once it is merged the job is complete.  
 
   

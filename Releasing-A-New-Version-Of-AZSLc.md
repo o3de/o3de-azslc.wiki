@@ -32,7 +32,7 @@ Remark: For the rest of the instructions the version number `1.8.9` will be used
 > > Update `"build_from_source"` section of this json file [ 3p-package-source/package_build_list_host_darwin.json ](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package_build_list_host_darwin.json#40). You should only replace the name of the json key called `"azslc-<x.y.z>-rev1-mac"` with the new version. In this example the new name will be: `"azslc-1.8.9-rev1-mac"`.  
 > > Update `"build_from_folder"` section of the same json file [ 3p-package-source/package_build_list_host_darwin.json ](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package_build_list_host_darwin.json##95). You should only replace the name of the json key called `"azslc-<x.y.z>-rev1-mac"` with the new version. In this example the new name will be: `"azslc-1.8.9-rev1-mac"`.  
   
-6. Submit a single Pull Request for changes done in https://github.com/o3de/3p-package-source at Steps 4 & 5. (Continue with the checklist while the PR is pending, but it must be approved and merged prior to the final merge in o3de, step 14).
+6. Submit a single Pull Request for changes done in https://github.com/o3de/3p-package-source at Steps 4 & 5. (Continue with the checklist while the PR is pending, but it must be approved and merged prior to the final merge in o3de).
   
 7. Install required python packages "boto3" and "certifi"
 ```
@@ -75,12 +75,12 @@ If this step is successful the following files will be generated:
 > azslc-1.8.9-rev1-mac.tar.xz.content.SHA256SUMS  
 > azslc-1.8.9-rev1-mac.tar.xz.SHA256SUMS  
   
-11. Submit all packages generated in steps 7, 8 & 9 to a trusted o3de maintainer so it can be uploaded into a staging S3 bucket.  
+11. Submit all packages generated in steps 8, 9 & 10 to a trusted o3de maintainer so it can be uploaded into a staging S3 bucket.  
   
 12. The trusted o3de maintainer will issue a request for promotion to production.
 
 13. AFTER there's confirmation that the AZSLc packages have been promoted to production, proceed to modify the engine code to reference the new packages:  
-Remark: These steps can be done with a single PR using the same machine (unlike steps 7, 8 & 9). 
+Remark: These steps can be done with a single PR using the same machine (unlike steps 8, 9 & 10). 
 > Windows:  
 > >  ["D:\GIT\o3de\cmake\3rdParty\Platform\Windows\BuiltInPackages_windows.cmake"](https://github.com/o3de/o3de/blob/5dea22350f8156f3a1acf29d0798325351e92432/cmake/3rdParty/Platform/Windows/BuiltInPackages_windows.cmake#L52).  
   
@@ -92,6 +92,10 @@ Remark: These steps can be done with a single PR using the same machine (unlike 
   
 For all three files mentioned above simply update the `PACKAGE_NAME` and `PACKAGE_HASH`. The `PACKAGE_HASH` is found in the `GIT\3p-package-source\packages\` folder, inside the file name `azslc-<version>-rev1-<platform>.tar.xz.SHA256SUMS`.  
   
-14. Submit the PR from step 12 (include a link in the description to the 3p-package-source PR from step 6) and once it is merged the job is complete.  
+14. Submit the PR from step 13 into the o3de development branch. Include a link in the description to the 3p-package-source PR from step 6.
+
+15. Ensure the 3p-package-source PR from step 6 has been approved and merged before proceeding.
+
+16. Merge the PR from step 13 to the development branch of o3de.
 
   

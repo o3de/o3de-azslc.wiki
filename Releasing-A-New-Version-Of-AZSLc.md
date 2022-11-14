@@ -10,7 +10,7 @@ Remark: For the rest of the instructions the version number `1.8.9` will be used
   
 3. Clone [https://github.com/o3de/3p-package-source.git](https://github.com/o3de/3p-package-source.git), at the `main` branch.  
   
-4. Now we need to update both the `"git_tag"` and `"package_version"` properties in [3p-package-source/package-system/azslc/build_config.json](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package-system/azslc/build_config.json#L3):  
+4. Now we need to update both the `"git_tag"` and `"package_version"` properties in [3p-package-source/package-system/azslc/build_config.json](https://github.com/o3de/3p-package-source/blob/5165bfa3996e12c0f852c556450b26dc5560f6d2/package-system/azslc/build_config.json#L3). (Be sure to check for multiple instances of `"package_version"` as there could be overrides in the per-platform sections):  
 ```json
    ...
    "git_tag":"1.8.9",

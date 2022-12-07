@@ -1,3 +1,5 @@
+This document overlaps https://www.o3de.org/docs/atom-guide/dev-guide/shaders/azsl/ in many regards. But unlike the o3de page, it intends to be exhaustive.
+
 # Overview
 
 The goal of AZSLc is to transform an `azsl` input with resources listed in groups (SRG) and emit an `hlsl` form that DXC can comprehend.

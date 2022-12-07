@@ -789,6 +789,95 @@ error #131: Detected potential alignment issues related with DXC flag '-fvk-use-
 - A 'float2' variable should be added before the variable 'b' in 'ShaderResourceGroup /ExampleSRG/b' at Line number 5
 ```
 
+## Extended operators
+
+AZSL has these 3 operators: `typedef`, `typeof` and `typealias`.
+
+### `typedef`
+
+`typedef` has a weird limitation in DXC and FXC in that it can't be used in scopes (struct, class...).
+AZSLc therefore migrates them to global scope to let you use them anywhere transparently. Types also undergo this migration because it was perceived that that may be useful to help parsing by lesser tools just in case.
+
+Example:
+```c
+void Func()
+{
+    typedef float Real;
+    
+    struct S
+    {
+        int m;
+        typedef int Integer;
+    };
+    Real r,g,b;
+    S::Integer i;
+}
+```
+
+results in HLSL output:
+
+```c
+typedef float Func_vd_Real;
+typedef int Func_vd_S_Integer;
+struct Func_vd_S
+{
+    int m;
+};
+
+void Func()
+{
+    ::Func_vd_Real r, g, b ;
+    ::Func_vd_S_Integer i ;
+}
+```
+
+### `typealias`
+
+typealias is just a swift way to use typedef, much like the `using` operator of C++. It works as such:
+
+```c
+void Func()
+{
+    typealias Real = float;
+    typealias Real2 = Real;
+    Real r,g,b;
+}
+```
+
+results in:
+
+```c
+typedef float Func_vd_Real;
+typedef float Func_vd_Real2;
+void Func()
+{
+    ::Func_vd_Real r, g, b ;
+}
+```
+Note that Real2 wasn't defined in term of Real, but with the directly resolved `float`. This is just an implementation choice.
+
+### `typeof`
+
+This operator comes from a gcc extension but is not meant to be officially supported in the front end. It is more a facility that has limited but sufficient support for the internal mechanisms of reference tracking. It is exposed to the front end for purpose of the test suite though.
+
+You may attempt to use it in certain situations, but it is not guaranteed to always transpile correctly. Notably it has no token mutator in the body of functions. But it could work in UDT definitions.
+Example:
+```c
+struct Input
+{
+    float2 uv;
+    typeof(uv) uv2;
+};
+```
+result:
+```c
+struct Input
+{
+    float2 uv;
+    float2 uv2;
+};
+```
+
 # Internal
 
 ## Software chart

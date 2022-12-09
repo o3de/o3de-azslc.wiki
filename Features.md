@@ -692,23 +692,16 @@ void f(){}
 AZSLc can reflect on resources usage by functions (that appears to be entry points). The runtime can later create descriptors for the strict set that is active on that entry, for APIs that are sensitive about unused resources that like metal.  
 CLI --bindingdep extract:
 ```json
-"m_texture1" : 
+"SRG_SRGConstantBuffer" : 
 {
-	"binding" : 
-	{
-		"count" : 1,
-		"index" : 1,
-		"index-merged" : 1,
-		"space" : 0,
-		"space-merged" : 0,
-		"type" : "SRV"
-	},
-	"dependentFunctions" : 
-	[
-		"PSMain",
-		"PSMain2",
-		"PSMainCoverage"
-	]
+    "binding" : {  "count" : 1, "index" : 0, "index-merged" : 0, "space" : 0, "space-merged" : 0, "type" : "SrgConstantCB"  },
+    "dependentFunctions" : [ "MainPS" ],
+    "participantConstants" : [ "color" ]
+},
+"uniforms" : 
+{
+    "binding" : { "count" : 1, "index" : 1, "index-merged" : 1, "space" : 0, "space-merged" : 0, "type" : "CBV" },
+    "dependentFunctions" : [ "MainPS" ]
 }
 ```
 

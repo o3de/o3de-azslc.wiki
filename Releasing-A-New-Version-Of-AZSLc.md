@@ -1,3 +1,8 @@
+**Suggestion**:  
+Before trying to put together a new release package for AZSLc, follow this suggestion to change the default path of the AZSLc executable, which can help you validate the new version with the engine before committing to a new package that may not work:  
+[Try new version AZSLc before release.](https://github.com/o3de/o3de/wiki/Shader-Build-Pipeline:-How-To-Try-A-Different-Version-Of-AZSLc)  
+
+
 In summary, releasing a new version of AZSLc is accomplished with the following steps:
 1. Clone AZSlc at the `development` branch. If the tag doesn't exist, create a tag based on the version described in [AzslcMain.cpp](https://github.com/o3de/o3de-azslc/blob/061f80f8accd332710430b56f89de254618667ab/src/AzslcMain.cpp#L22). The tag should be pushed to the `upstream` repository: https://github.com/o3de/o3de-azslc.git.  
 ```

@@ -56,8 +56,7 @@ This is how AZSLc will estimate the "impact cost" of options.
 Let's analyze the practical results we have as of latest PR for that feature: https://github.com/o3de/o3de-azslc/pull/85
 
 First, we need to find the azslc executable, the .azslin file that is prepared by the asset processor.
-Let's use _everything _application (unix's `locate`)
-
+Let's use _everything_ application (unix's `locate`).
 I got a bunch of them because I version the binaries for regression testing. But in your case you want to find the one you just built from the relevant git branch. So it will look like `o3de-azslc/build...`
 ![image](https://github.com/o3de/o3de-azslc/assets/25970839/bf7221a9-01f8-47b8-8a42-b4823b4c60cc)
 

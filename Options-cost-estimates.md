@@ -56,7 +56,7 @@ This is how AZSLc will estimate the "impact cost" of options.
 Let's analyze the practical results we have as of latest PR for that feature: https://github.com/o3de/o3de-azslc/pull/85
 
 First, we need to find the azslc executable, the .azslin file that is prepared by the asset processor.
-Let's use _everything_ application (unix's `locate`).
+Let's use _everything_ application (unix's `locate`).  
 I got a bunch of them because I version the binaries for regression testing. But in your case you want to find the one you just built from the relevant git branch. So it will look like `o3de-azslc/build...`
 ![image](https://github.com/o3de/o3de-azslc/assets/25970839/bf7221a9-01f8-47b8-8a42-b4823b4c60cc)
 
@@ -134,17 +134,17 @@ o_enableIBL   1
 
 #### o_enableIBL
 
-Let's take a look at what's going on with `o_enableIBL`, why does it cost only 1.
+Let's take a look at what's going on with `o_enableIBL`, why does it cost only 1.  
 When we search through the .azslin file, we find only 2 occurrences, the declaration, and this line:
 ```cpp
 OUT.m_normal.a = EncodeUnorm2BitFlags(o_enableIBL, o_specularF0_enableMultiScatterCompensation);
 ```
-The IBL at this stage is only a GBuffer flag, therefore its associated cost is its mere access from constant buffer (at worst).
+The IBL at this stage is only a GBuffer flag, therefore its associated cost is its mere access from constant buffer (at worst).  
 This is a specificity that the optimizing engineers will have to keep in mind, shaders have their compartmentalized job, but they don't necessarily reflect the whole cost of the feature indicated by the option. Just the cost in that shader.
 
 #### Lights
 
-How about `o_enableDirectionalLights` with score 4192, versus `o_enableAreaLights` with score 3881?
+How about `o_enableDirectionalLights` with score 4192, versus `o_enableAreaLights` with score 3881?  
 In the previous snippet of code we saw that `o_enableDirectionalLights` was covering a call to `ApplyDirectionalLights` and `o_enableAreaLights` 5 calls to point, disk, capsules, quads and polygons evaluators, which ought to be more complex than directional.
 
 Let's use the `--verbose` flag of azslc to get more data points.
@@ -152,7 +152,7 @@ Let's use the `--verbose` flag of azslc to get more data points.
 CLI:
 `"D:\o3de-azslc\build\win_x64\Release\azslc.exe" "D:\o3de-atom-sampleviewer\Cache\pc\materials\types\enhancedpbr_mainpipeline_forwardpass_enhancedlighting_dx12.azslin" --options --verbose | grep 'ApplyDirectionalLights\|o_enableDirectionalLights' | grep -v 'seenat\|new'`
 
-The greps are to filter all the prior semantic analysis and symbol registrars.
+The greps are to filter all the prior semantic analysis and symbol registrars.  
 Result:
 ```pre
 214: var decl: o_enableDirectionalLights

@@ -201,7 +201,7 @@ Analyzing /o_enableAreaLights
 ## Under the hood
 
 How does it work?  
-The cost estimate is a statement counter. It postulates approximations such as 1 statement = 1 cost point.  
+The cost estimate is a static analysis. Essentially a statement counter. It postulates approximations such as 1 statement = 1 cost point.  
 Then it lists all options. For each option it lists all appearances of said option's identifier (called references or `seenat`s) throughout the code. Each apparition site counts for 1 cost point (since it's supposed to be alike to 1 registry read or 1 memory load).  
 And on top of that it will judge whether the reference is linked to a sub-tree of code. Which means expressions with a dependent block: `for`, `if`, `while`, `do`, `switch`.  
 It can't dinstinguish false positives though, such as: `if (false && o_myOption) {code}` in that case the `costof(code)` will be added to the score of o_myOption.

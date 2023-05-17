@@ -207,3 +207,8 @@ And on top of that it will judge whether the reference is linked to a sub-tree o
 It can't dinstinguish false positives though, such as: `if (false && o_myOption) {code}` in that case the `costof(code)` will be added to the score of o_myOption.
 To limit this problem, it is heuristically assumed that the deeper the expression, the less effect it has on the final result. So we restrict the level of apparition of the reference in the block expression to a depth of about 6 AST nodes.  
 In other words something like `if (a && (b || (c + (o_myOption * 3) ? var1 : var2)))` is just forfeited.
+
+### function call statements
+
+The exception to the 1 statement 1 point rule, is for embdedded function call expressions, when such exist, they will be resolved, and the call tree is fully evaluated for cost recursively.  
+When intrinsic functions are encountered, some exceptional hardcoded cost is applied. Notably `CallShader` and `TraceRay` has cost 100. Memory fetch functions such as `Sample` and `Load` have cost 10.

@@ -105,9 +105,9 @@ for so in f["ShaderOptions"]:
 	print(so["name"], " ", so["costImpact"])
 ```
 
-Now we can pipe the previous command into that python:
+Now we can pipe the previous command into that python (simplifying paths for readability):
 
-`$ "D:\o3de-azslc\build\win_x64\Release\azslc.exe" "D:\o3de-atom-sampleviewer\Cache\pc\materials\types\enhancedpbr_mainpipeline_forwardpass_enhancedlighting_dx12.azslin" --options | py "D:\o3de-azslc\bin\win_x64\Release\filter.py"`
+`$ azslc.exe enhancedpbr_mainpipeline_forwardpass_enhancedlighting_dx12.azslin --options | py filter.py`
 
 result:
 
@@ -150,7 +150,7 @@ In the previous snippet of code we saw that `o_enableDirectionalLights` was cove
 Let's use the `--verbose` flag of azslc to get more data points.
 
 CLI:
-`"D:\o3de-azslc\build\win_x64\Release\azslc.exe" "D:\o3de-atom-sampleviewer\Cache\pc\materials\types\enhancedpbr_mainpipeline_forwardpass_enhancedlighting_dx12.azslin" --options --verbose | grep 'ApplyDirectionalLights\|o_enableDirectionalLights' | grep -v 'seenat\|new'`
+`azslc.exe enhancedpbr_mainpipeline_forwardpass_enhancedlighting_dx12.azslin --options --verbose | grep 'ApplyDirectionalLights\|o_enableDirectionalLights' | grep -v 'seenat\|new'`
 
 The greps are to filter all the prior semantic analysis and symbol registrars.  
 Result:
@@ -167,3 +167,33 @@ Analyzing /o_enableDirectionalLights
 
 The function covered by the option is actually about half the option's reported cost, 2094. It just turns out that in a second `if` block a bit under the normal shader execution path, there is a debug `else` case that doubles the estimated cost by re-calling the Apply function.
 So we can manually correct the estimates, and assume that the "real" score is more 2094 than 4192. Which makes the order of importance: `o_enableAreaLights` > `o_enableDirectionalLights` > `o_enablePunctualLights` for baking variants.
+
+For science, let's compare it to the AreaLights block with that prompt:
+
+`$ azslc.exe enhancedpbr_mainpipeline_forwardpass_enhancedlighting_dx12.azslin --options --verbose | grep 'o_enableAreaLights\|ApplyPointLights\|ApplyDiskLights\|ApplyCapsuleLights\|ApplyQuadLights\|ApplyPolygonLights' | grep -v 'seenat\|new'`
+
+we get:
+
+```pre
+217: var decl: o_enableAreaLights
+9608: register func: /ApplyPointLights full identity: /ApplyPointLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR)
+9865: register func: /ApplyCapsuleLights full identity: /ApplyCapsuleLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR)
+10783: register func: /ApplyDiskLights full identity: /ApplyDiskLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR)
+11551: register func: /ApplyPolygonLights full identity: /ApplyPolygonLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR)
+11845: register func: /ApplyQuadLights full identity: /ApplyQuadLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR)
+Analyzing /o_enableAreaLights
+ /ApplyPointLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) non-memoized. discovering cost
+ /ApplyPointLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) call score 767 added
+ /ApplyDiskLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) non-memoized. discovering cost
+ /ApplyDiskLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) call score 787 added
+ /ApplyCapsuleLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) non-memoized. discovering cost
+ /ApplyCapsuleLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) call score 510 added
+ /ApplyQuadLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) non-memoized. discovering cost
+ /ApplyQuadLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) call score 1348 added
+ /ApplyPolygonLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) non-memoized. discovering cost
+ /ApplyPolygonLights(/SurfaceData_EnhancedPBR,/LightingData_BasePBR) call score 463 added
+/o_enableAreaLights final cost 3881
+                        "name" : "o_enableAreaLights",
+```
+
+767+787+510+1348+463=3875

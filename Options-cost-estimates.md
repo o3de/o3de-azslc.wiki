@@ -197,3 +197,13 @@ Analyzing /o_enableAreaLights
 ```
 
 767+787+510+1348+463=3875
+
+## Under the hood
+
+How does it work?  
+The cost estimate is a statement counter. It postulates approximations such as 1 statement = 1 cost point.  
+Then it lists all options. For each option it lists all appearances of said option's identifier (called references or `seenat`s) throughout the code. Each apparition site counts for 1 cost point (since it's supposed to be alike to 1 registry read or 1 memory load).  
+And on top of that it will judge whether the reference is linked to a sub-tree of code. Which means expressions with a dependent block: `for`, `if`, `while`, `do`, `switch`.  
+It can't dinstinguish false positives though, such as: `if (false && o_myOption) {code}` in that case the `costof(code)` will be added to the score of o_myOption.
+To limit this problem, it is heuristically assumed that the deeper the expression, the less effect it has on the final result. So we restrict the level of apparition of the reference in the block expression to a depth of about 6 AST nodes.  
+In other words something like `if (a && (b || (c + (o_myOption * 3) ? var1 : var2)))` is just forfeited.
